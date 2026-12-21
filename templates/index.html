@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="cards">
+  <div class="card"><span class="label">Total assets</span><span class="value">{{ total }}</span></div>
+  {% for s in statuses %}
+  <div class="card"><span class="label">{{ s }}</span><span class="value">{{ counts[s] }}</span></div>
+  {% endfor %}
+  <div class="card"><span class="label">Value in use</span><span class="value">{{ "{:,.2f}".format(total_value) }}</span></div>
+  <div class="card {{ 'warn' if expiring }}"><span class="label">Warranty ends in 30 days</span><span class="value">{{ expiring }}</span></div>
+</section>
+
+<form class="filters" method="get" action="{{ url_for('index') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, tag, serial, user, location">
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+  </select>
+  <select name="type">
+    <option value="">All types</option>
+    {% for t in types %}<option {{ 'selected' if t == asset_type }}>{{ t }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  <a href="{{ url_for('index') }}">Clear</a>
+  <a class="export" href="{{ url_for('export_csv', q=q, status=status, type=asset_type) }}">Export CSV</a>
+</form>
+
+{% if assets %}
+<table>
+  <thead>
+    <tr><th>Tag</th><th>Name</th><th>Type</th><th>Serial</th><th>Status</th><th>Assigned to</th><th>Location</th><th>Warranty end</th></tr>
+  </thead>
+  <tbody>
+  {% for a in assets %}
+    <tr>
+      <td><a href="{{ url_for('detail', asset_id=a.id) }}">{{ a.asset_tag }}</a></td>
+      <td>{{ a.name }}</td>
+      <td>{{ a.asset_type }}</td>
+      <td>{{ a.serial_number or '—' }}</td>
+      <td><span class="badge {{ a.status|lower|replace(' ', '-') }}">{{ a.status }}</span></td>
+      <td>{{ a.assigned_to or '—' }}</td>
+      <td>{{ a.location or '—' }}</td>
+      <td class="{{ 'expired' if a.warranty_end and a.warranty_end < today }}">{{ a.warranty_end or '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No assets found. <a href="{{ url_for('create') }}">Add your first asset</a>.</p>
+{% endif %}
+{% endblock %}

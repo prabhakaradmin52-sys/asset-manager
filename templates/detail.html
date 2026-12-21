@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.asset_tag }} · Asset Manager{% endblock %}
+{% block content %}
+<h1>{{ asset.asset_tag }} — {{ asset.name }}</h1>
+<dl class="details">
+  <dt>Type</dt><dd>{{ asset.asset_type }}</dd>
+  <dt>Status</dt><dd><span class="badge {{ asset.status|lower|replace(' ', '-') }}">{{ asset.status }}</span></dd>
+  <dt>Serial number</dt><dd>{{ asset.serial_number or '—' }}</dd>
+  <dt>Assigned to</dt><dd>{{ asset.assigned_to or '—' }}</dd>
+  <dt>Location</dt><dd>{{ asset.location or '—' }}</dd>
+  <dt>Purchase date</dt><dd>{{ asset.purchase_date or '—' }}</dd>
+  <dt>Warranty end</dt><dd>{{ asset.warranty_end or '—' }}</dd>
+  <dt>Cost</dt><dd>{{ "{:,.2f}".format(asset.cost) if asset.cost is not none else '—' }}</dd>
+  <dt>Notes</dt><dd>{{ asset.notes or '—' }}</dd>
+  <dt>Created</dt><dd>{{ asset.created_at }} UTC</dd>
+  <dt>Last updated</dt><dd>{{ asset.updated_at }} UTC</dd>
+</dl>
+<div class="actions">
+  <a class="btn" href="{{ url_for('edit', asset_id=asset.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('delete', asset_id=asset.id) }}"
+        onsubmit="return confirm('Delete {{ asset.asset_tag }}? This cannot be undone.');">
+    <button class="btn danger" type="submit">Delete</button>
+  </form>
+  <a href="{{ url_for('index') }}">Back to list</a>
+</div>
+{% endblock %}

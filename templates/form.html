@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Asset Manager{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form class="asset-form" method="post">
+  <label>Name *<input name="name" required value="{{ asset.name or '' }}" placeholder="Dell Latitude 5440"></label>
+  <label>Type *
+    <select name="asset_type" required>
+      {% for t in types %}<option {{ 'selected' if t == asset.asset_type }}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Serial number<input name="serial_number" value="{{ asset.serial_number or '' }}"></label>
+  <label>Status *
+    <select name="status" required>
+      {% for s in statuses %}<option {{ 'selected' if s == asset.status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Assigned to<input name="assigned_to" value="{{ asset.assigned_to or '' }}" placeholder="Required when status is Assigned"></label>
+  <label>Location<input name="location" value="{{ asset.location or '' }}" placeholder="Hyderabad office"></label>
+  <label>Purchase date<input type="date" name="purchase_date" value="{{ asset.purchase_date or '' }}"></label>
+  <label>Warranty end<input type="date" name="warranty_end" value="{{ asset.warranty_end or '' }}"></label>
+  <label>Cost<input type="number" step="0.01" min="0" name="cost" value="{{ asset.cost if asset.cost is not none else '' }}"></label>
+  <label class="wide">Notes<textarea name="notes" rows="3">{{ asset.notes or '' }}</textarea></label>
+  <div class="actions wide">
+    <button class="btn" type="submit">Save</button>
+    <a href="{{ url_for('detail', asset_id=asset.id) if asset.id else url_for('index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
